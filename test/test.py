@@ -92,6 +92,8 @@ async def test_random_vs_model(dut):
     tb = Tb(dut)
     await tb.start()
     ENABLE_LATENCY = 4   # falling edges from the last SCK rise until en is visible
+    from collections import Counter
+    coverage = Counter()
 
     for p in range(n_progs):
         model = Chip()
@@ -186,10 +188,43 @@ async def test_random_vs_model(dut):
         assert model.en == 0
         tb.hooks.remove(hook)
 
+        coverage.update(model.cov)
+
         # check what the engines pushed, through the host port
         for n in range(4):
             got = await tb.fifo_read_all(n)
             assert got == model.eng[n].rx.q, f"prog {p} eng {n}: RX FIFO {got} vs {model.eng[n].rx.q}"
+
+    # functional coverage: every opcode executed and stalled where it can stall,
+    # every jump condition both taken and not taken, every operand used
+    holes = []
+    def need(key):
+        if coverage[key] == 0:
+            holes.append(key)
+    for name in ("jmp", "wait", "in", "out", "pushpull", "mov", "irq", "set"):
+        need((name, "exec"))
+    for name in ("wait", "in", "out", "pushpull", "irq"):
+        need((name, "stall"))
+    if not GL:
+        for c in range(8):
+            need(("jmp_cond", c, "taken"))
+            if c:                       # "always" can't be not-taken
+                need(("jmp_cond", c, "not"))
+        for v in range(8):
+            need(("in", "src_dst", v))
+            need(("out", "src_dst", v))
+            need(("mov", "dst", v))
+            need(("mov", "src", v))
+        for v in range(4):
+            need(("mov", "op", v))
+            need(("wait", "src", v))
+        for k in (("autopull",), ("autopush",), ("delay",), ("clkdiv>1",),
+                  ("sideset", "opt", 1), ("sideset", "opt", 2),
+                  ("sideset", "always", 1), ("sideset", "always", 2)):
+            need(k)
+    report = ", ".join(f"{k[0]} {k[1]}={v}" for k, v in sorted(coverage.items(), key=str) if len(k) == 2 and k[1] in ("exec", "stall"))
+    dut._log.info(f"coverage: {len(coverage)} bins hit; {report}")
+    assert not holes, f"coverage holes: {holes}"
 
 
 # ============================================================ protocol tests

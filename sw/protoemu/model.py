@@ -9,7 +9,10 @@ The spec lives in docs/architecture.md. If this file and the RTL disagree,
 one of them has a bug.
 """
 
+from collections import Counter
+
 M16 = 0xFFFF
+OP_NAMES = ["jmp", "wait", "in", "out", "pushpull", "mov", "irq", "set"]
 FIFO_DEPTH = 4
 
 
@@ -152,6 +155,7 @@ class Chip:
         self.irq = 0
         self.sync1 = 0
         self.sync2 = 0
+        self.cov = Counter()   # functional coverage, filled as engines execute
 
     # ----- physical pins -------------------------------------------------
     def outputs(self):
@@ -437,6 +441,29 @@ class Chip:
                 ov = (ov & ~sm) | sv
                 om |= sm
 
+        cov = self.cov
+        name = OP_NAMES[op]
+        cov[(name, "stall" if stall else "exec")] += 1
+        if op == 0 and not stall:
+            cov[("jmp_cond", (arg >> 6) & 7, "taken" if jump is not None else "not")] += 1
+        if op in (2, 3) and not stall:
+            cov[(name, "src_dst", (arg >> 6) & 7)] += 1
+        if op == 5 and not stall:
+            cov[("mov", "dst", (arg >> 6) & 7)] += 1
+            cov[("mov", "src", arg & 7)] += 1
+            cov[("mov", "op", (arg >> 3) & 3)] += 1
+        if op == 1:
+            cov[("wait", "src", (arg >> 6) & 3)] += 1
+        if pop and op == 3:
+            cov[("autopull",)] += 1
+        if push is not None and op == 2:
+            cov[("autopush",)] += 1
+        if ss_en:
+            cov[("sideset", "opt" if c.ss_opt else "always", ss)] += 1
+        if delay and not stall:
+            cov[("delay",)] += 1
+        if c.clkdiv > 1:
+            cov[("clkdiv>1",)] += 1
         if stall:
             if not ss_en:
                 ov = om = 0
