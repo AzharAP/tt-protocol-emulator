@@ -9,12 +9,14 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-Explain how your project works
+Work in progress. A programmable engine for bit-banging hardware protocols
+(UART, SPI, I2C and others) in firmware. Currently a placeholder 8-bit adder
+used to validate the Tiny Tapeout flow: uo_out = ui_in + uio_in.
 
 ## How to test
 
-Explain how to use your project
+Placeholder design: set ui_in and uio_in, and check that uo_out shows their sum (mod 256).
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+None yet.
