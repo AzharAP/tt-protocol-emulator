@@ -212,7 +212,7 @@ Across engines, the higher-numbered engine wins. Host writes to `PIN_OUT`/`PIN_O
 
 ## Host SPI interface
 
-SPI mode 0, MSB first, SCK up to `clk / 12` (5 MHz at a 60 MHz system clock).
+SPI mode 0, MSB first, SCK up to `clk / 12` (2.5 MHz at the 30 MHz design clock).
 All SPI inputs are oversampled through synchronizers, so MISO changes about 3
 system clocks after each SCK falling edge.
 

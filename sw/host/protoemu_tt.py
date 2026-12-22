@@ -4,7 +4,7 @@ Bit-bangs the host SPI port through the demo board's project I/O:
 ui[7] CS_n, ui[6] SCK, ui[5] MOSI, uo[7] MISO.
 
     from protoemu_tt import ProtoEmu
-    pe = ProtoEmu()          # selects the project, clocks it at 60 MHz, resets it
+    pe = ProtoEmu()          # selects the project, clocks it at 30 MHz, resets it
     print(hex(pe.read(0x09)))   # 0x5045
 
 Demo (put a jumper between uio[0] and uio[1]):
@@ -25,7 +25,7 @@ def ereg(n, off):
 
 
 class ProtoEmu:
-    def __init__(self, clock_hz=60_000_000):
+    def __init__(self, clock_hz=30_000_000):
         tt = DemoBoard.get()
         tt.shuttle.tt_um_azharap_protoemu.enable()
         tt.mode = RPMode.ASIC_RP_CONTROL

@@ -1,6 +1,6 @@
 ; UART, 8 data bits, no parity, 1 stop bit (8N1).
 ; Both programs use 8 engine ticks per bit: CLKDIV = clk / (8 * baud).
-; Example: 60 MHz, 115200 baud -> CLKDIV 65 (0.16% error).
+; Example: 30 MHz, 115200 baud -> CLKDIV 33 (1.4% slow); 9600 baud -> CLKDIV 391.
 
 .program uart_tx
 ; Config: out_base = set_base = TX pin, out_count = set_count = 1,

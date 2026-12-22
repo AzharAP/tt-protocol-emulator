@@ -258,11 +258,11 @@ async def wait_for(tb, cond, max_cycles=200000):
 
 @cocotb.test()
 async def test_uart(dut):
-    """UART TX and RX at 115200 baud (CLKDIV 65 at 60 MHz), both directions at once."""
+    """UART TX and RX at 115200 baud (CLKDIV 33 at 30 MHz), both directions at once."""
     tb = Tb(dut)
     await tb.start()
     env = PinEnv(tb)
-    clkdiv = 65
+    clkdiv = 33
     cpb = clkdiv * 8
     msg_out = b"Hi Jane Street"
     msg_in = b"\x00\xffUART ok\x55"

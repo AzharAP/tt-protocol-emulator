@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "sw"))
 from protoemu import driver as drv  # noqa: E402
 
 GL = os.environ.get("GATES") == "yes"
-CLK_NS = 16          # 62.5 MHz in simulation, close to the 60 MHz board clock
+CLK_NS = 33          # ~30 MHz, the design clock target
 HALF = 6             # host SCK half period in system clocks (SCK = clk / 12)
 
 CS_BIT, SCK_BIT, MOSI_BIT = 0x80, 0x40, 0x20

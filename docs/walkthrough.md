@@ -16,7 +16,7 @@ So if you write a program, you know exactly when each pin changes.
 Open `src/pe_engine.v`. Every system clock:
 
 1. **Divider.** `div_cnt` counts up to `CLKDIV`. Only when it wraps does a
-   *tick* happen. This is how a 60 MHz chip runs a 115200 baud UART.
+   *tick* happen. This is how a 30 MHz chip runs a 115200 baud UART.
 2. **Delay.** If the last instruction had `[n]`, the engine waits n ticks.
 3. **Fetch.** `instr = imem[pc]`. Program memory is a 64-entry register array
    in `project.v`, so the read is combinational: no pipeline, no hazards.
@@ -33,7 +33,7 @@ requests into `pin_out`. That's how four engines share 16 pins safely.
 
 ## 3. Walking through a UART byte
 
-`sw/programs/uart.pemu`, `uart_tx`, with CLKDIV = 65 (8 ticks per bit):
+`sw/programs/uart.pemu`, `uart_tx`, with CLKDIV = 33 at 30 MHz (8 ticks per bit):
 
 ```
 pull                ; 1. stall until the host writes a byte into the TX FIFO

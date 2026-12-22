@@ -27,7 +27,7 @@ Full details: `docs/architecture.md`.
 2. Read register 0x09: it returns 0x5045.
 3. Assemble a program with `python -m protoemu.asm sw/programs/uart.pemu`,
    write it to `IMEM_DATA` (0x04), configure an engine and enable it in `CTRL` (0x00).
-4. For UART TX at 115200 baud with a 60 MHz clock: load `uart_tx`, set CLKDIV = 65,
+4. Clock the design at 30 MHz (its timing target). For UART TX at 115200 baud: load `uart_tx`, set CLKDIV = 33,
    out/set base = pin 0, make pin 0 an output, enable the engine and write bytes to
    the engine's FIFO register. They come out on uio[0].
 

@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from protoemu import driver as drv  # noqa: E402
 
-CLK_HZ = 60_000_000
+CLK_HZ = 30_000_000
 BAUD = 115200
 clkdiv = round(CLK_HZ / (8 * BAUD))
 

@@ -3,7 +3,7 @@
 ;       SCL = side-set pin (ss_count 1, optional side-set).
 ; Both pins open-drain (PIN_OD) with external pull-ups.
 ; 4 ticks per SCL period: CLKDIV = clk / (4 * f_scl).
-;   60 MHz: 100 kHz -> CLKDIV 150, 400 kHz -> CLKDIV 38.
+;   30 MHz: 100 kHz -> CLKDIV 75, 400 kHz -> CLKDIV 19.
 ; OSR and ISR shift left, no autopull/autopush.
 ;
 ; The host sends one command per FIFO word:
