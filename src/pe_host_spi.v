@@ -28,16 +28,17 @@ module pe_host_spi (
 );
 
   // 2-flop synchronizers plus one more stage for edge detection
-  reg [2:0] cs_s, sck_s, mosi_s;
+  reg [1:0] cs_s, mosi_s;
+  reg [2:0] sck_s;
   always @(posedge clk) begin
     if (rst) begin
-      cs_s   <= 3'b111;
+      cs_s   <= 2'b11;
       sck_s  <= 3'b000;
-      mosi_s <= 3'b000;
+      mosi_s <= 2'b00;
     end else begin
-      cs_s   <= {cs_s[1:0], cs_n_in};
+      cs_s   <= {cs_s[0], cs_n_in};
       sck_s  <= {sck_s[1:0], sck_in};
-      mosi_s <= {mosi_s[1:0], mosi_in};
+      mosi_s <= {mosi_s[0], mosi_in};
     end
   end
 
@@ -49,7 +50,8 @@ module pe_host_spi (
   reg        in_cmd;
   reg [3:0]  bitcnt;
   reg [7:0]  cmd;
-  reg [15:0] sh_in, sh_out;
+  reg [14:0] sh_in;
+  reg [15:0] sh_out;
   reg [1:0]  load;  // counts down; loads sh_out when it reaches 1
 
   assign addr = cmd[6:0];
@@ -65,7 +67,7 @@ module pe_host_spi (
       sh_out <= 16'd0;
       if (rst) begin
         cmd   <= 8'd0;
-        sh_in <= 16'd0;
+        sh_in <= 15'd0;
         wdata <= 16'd0;
       end
     end else begin
@@ -73,7 +75,7 @@ module pe_host_spi (
       if (load != 2'd0) load <= load - 2'd1;
       if (load == 2'd1 && cmd[7]) sh_out <= rdata;
       if (sck_r) begin
-        sh_in  <= {sh_in[14:0], mosi};
+        sh_in  <= {sh_in[13:0], mosi};
         bitcnt <= bitcnt + 4'd1;
         if (in_cmd) begin
           if (bitcnt == 4'd7) begin

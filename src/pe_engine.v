@@ -66,6 +66,7 @@ module pe_engine (
 );
 
   // ---------------------------------------------------------------- helpers
+  /* verilator lint_off UNUSEDSIGNAL */
   function [15:0] lowmask;
     input [4:0] n;
     lowmask = (n >= 5'd16) ? 16'hFFFF : ((16'h1 << n) - 16'h1);
@@ -90,6 +91,8 @@ module pe_engine (
       rotr16 = t[15:0];
     end
   endfunction
+
+  /* verilator lint_on UNUSEDSIGNAL */
 
   function [15:0] bitrev16;
     input [15:0] v;
