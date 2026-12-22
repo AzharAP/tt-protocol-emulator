@@ -1,0 +1,41 @@
+; Full-duplex SPI controller, all four modes.
+; Config: side-set pin = SCK (ss_count 1), out_base = MOSI (out_count 1),
+; in_base = MISO. OUT and IN shift left (MSB first).
+; Bits per word = pull/push threshold. Host pushes words left-aligned
+; (for 8-bit: byte << 8); received words come back right-aligned.
+; Chip select is driven by the host through PIN_SET / PIN_CLR.
+
+.program spi_mode0
+; CPOL 0, CPHA 0. Autopull + autopush. SCK = clk / (4 * CLKDIV).
+.side_set 1
+.wrap_target
+    out pins, 1  side 0 [1]   ; data changes while SCK is low
+    in pins, 1   side 1 [1]   ; rising edge: sample MISO
+.wrap
+
+.program spi_mode2
+; CPOL 1, CPHA 0. Autopull + autopush. SCK = clk / (4 * CLKDIV).
+.side_set 1
+.wrap_target
+    out pins, 1  side 1 [1]
+    in pins, 1   side 0 [1]   ; falling edge: sample MISO
+.wrap
+
+.program spi_mode1
+; CPOL 0, CPHA 1. Autopush only (the pull below keeps SCK idle while waiting).
+; SCK = clk / (6 * CLKDIV).
+.side_set 1
+.wrap_target
+    pull ifempty side 0       ; idle low until there is data
+    out pins, 1  side 1 [2]   ; rising edge: data changes
+    in pins, 1   side 0 [1]   ; falling edge: sample MISO
+.wrap
+
+.program spi_mode3
+; CPOL 1, CPHA 1. Autopush only. SCK = clk / (6 * CLKDIV).
+.side_set 1
+.wrap_target
+    pull ifempty side 1       ; idle high
+    out pins, 1  side 0 [2]   ; falling edge: data changes
+    in pins, 1   side 1 [1]   ; rising edge: sample MISO
+.wrap

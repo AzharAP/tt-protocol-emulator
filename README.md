@@ -1,42 +1,61 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# ProtoEmu: a programmable protocol emulator ASIC
 
-- [Read the documentation for project](docs/info.md)
+An open-source chip for Tiny Tapeout (IHP 130nm, 8x4 tiles), built for the
+[Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/).
 
-## What is Tiny Tapeout?
+Four small programmable engines toggle and sample pins with cycle-exact
+timing, so UART, SPI, I2C and other protocols are firmware instead of fixed
+hardware. Inspired by the RP2040 PIO, with hardware open-drain pins and host
+debug access added.
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+| | |
+|---|---|
+| Engines | 4, each with PC, X, Y, 16-bit shift registers, clock divider, 4-deep TX/RX FIFOs |
+| Program memory | 64 x 16-bit words, shared |
+| Pins | 8 bidirectional (with per-pin open-drain), 7 output-only, 5 input-only |
+| Host interface | SPI target: load programs, configure, move data, read/write PC and X |
+| Protocols shown | UART TX/RX, SPI controller (modes 0-3), I2C controller, all four at once |
 
-To learn more and get started, visit https://tinytapeout.com.
+## Repository layout
 
-## Set up your Verilog project
+| Path | What's there |
+|---|---|
+| `docs/architecture.md` | Full spec: ISA, register map, pinout, timing |
+| `docs/info.md` | Tiny Tapeout datasheet page |
+| `src/` | Verilog RTL (`project.v` top, `pe_engine.v`, `pe_fifo.v`, `pe_host_spi.v`) |
+| `sw/protoemu/model.py` | Cycle-accurate Python golden model |
+| `sw/protoemu/asm.py` | Assembler (pioasm-style syntax) |
+| `sw/protoemu/driver.py` | Turns protocol + pin choices into register writes |
+| `sw/programs/` | Example programs: `uart.pemu`, `spi.pemu`, `i2c.pemu` |
+| `test/` | cocotb tests (RTL and gate-level) |
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+## Verification
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+- **Random differential testing:** random programs and configurations run on
+  the RTL and the Python model side by side. Every cycle, all pins, every
+  engine's PC, X, Y, ISR, OSR, FIFO levels and the IRQ flags must match.
+- **Protocol tests** against behavioral device models: UART in both directions at
+  115200 baud, SPI in all four modes against an SPI target, I2C writes, reads
+  with repeated START and address NACK against an EEPROM-like target, and all of
+  them running on four engines at once.
+- The same tests run on the gate-level netlist in CI.
 
-## Enable GitHub actions to build the results page
+Run them with:
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+```sh
+pip install -r test/requirements.txt
+cd test && make            # RTL
+```
 
-## Resources
+## Assembling a program
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+```sh
+cd sw
+python -m protoemu.asm programs/uart.pemu
+```
 
-## What next?
+## Status
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+Work in progress for the January 18, 2027 deadline.
