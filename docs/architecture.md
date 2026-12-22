@@ -233,7 +233,7 @@ clocked out.
 | 0x01 | `STATUS` | R | `[3:0]` TX full, `[7:4]` TX empty, `[11:8]` RX full, `[15:12]` RX empty |
 | 0x02 | `IRQ` | RW | Read `[3:0]` flags. Write `[3:0]` = 1 clears, `[7:4]` = 1 sets |
 | 0x03 | `IMEM_ADDR` | RW | `[5:0]` |
-| 0x04 | `IMEM_DATA` | RW | Access `imem[IMEM_ADDR]`, then `IMEM_ADDR++` |
+| 0x04 | `IMEM_DATA` | RW | Access `imem[IMEM_ADDR]`, then `IMEM_ADDR++`. Reads return 0 while engine 3 is enabled (readback shares engine 3's fetch port) |
 | 0x05 | `PIN_OUT` | RW | `[15:0]` pin output values (engines also write this) |
 | 0x06 | `PIN_OE` | RW | `[7:0]` pin directions for pins 0-7, 1 = output |
 | 0x07 | `PIN_OD` | RW | `[7:0]` open-drain enable for pins 0-7 |

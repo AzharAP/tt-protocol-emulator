@@ -95,6 +95,15 @@ module tt_um_azharap_protoemu (
   wire [3:0] fifo_clear = wr_ctrl ? wdata[11:8] : 4'd0;
   wire [3:0] tx_push_h, rx_pop_h, pc_wr_h, x_wr_h;
 
+  // Program memory read ports: one per engine. To save routing, the host has no
+  // port of its own: when engine 3 is disabled, its port reads imem[IMEM_ADDR].
+  wire [15:0] instr [0:3];
+  wire [5:0]  fetch3 = en[3] ? pc[3] : imem_addr;
+  assign instr[0] = imem[pc[0]];
+  assign instr[1] = imem[pc[1]];
+  assign instr[2] = imem[pc[2]];
+  assign instr[3] = imem[fetch3];
+
   genvar g;
   generate
     for (g = 0; g < 4; g = g + 1) begin : eng
@@ -118,7 +127,7 @@ module tt_um_azharap_protoemu (
 
       pe_engine e (
           .clk(clk), .rst(rst), .en(en[g]), .restart(restart[g]),
-          .pc(pc[g]), .instr(imem[pc[g]]),
+          .pc(pc[g]), .instr(instr[g]),
           .clkdiv(clkdiv[g]), .wrap_top(wrap_top[g]), .wrap_bottom(wrap_bottom[g]),
           .jmp_pin(jmp_pin[g]), .autopush(autopush[g]), .autopull(autopull[g]),
           .in_shr(in_shr[g]), .out_shr(out_shr[g]),
@@ -259,7 +268,7 @@ module tt_um_azharap_protoemu (
         7'h01: rdata = {rx_empty, rx_full, tx_empty, tx_full};
         7'h02: rdata = {12'd0, irq};
         7'h03: rdata = {10'd0, imem_addr};
-        7'h04: rdata = imem[imem_addr];
+        7'h04: rdata = en[3] ? 16'd0 : instr[3];  // readback needs engine 3 off
         7'h05: rdata = pin_out;
         7'h06: rdata = {8'd0, pin_oe};
         7'h07: rdata = {8'd0, pin_od};
