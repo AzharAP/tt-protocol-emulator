@@ -43,6 +43,17 @@ async def test_registers(dut):
 
     # host pin control
     dut._log.info(f"after config: uo_out={dut.uo_out.value} uio_out={dut.uio_out.value} uio_oe={dut.uio_oe.value}")
+    if GL and not dut.uio_out.value.is_resolvable:
+        # Debug aid: list every net in the gate-level netlist that holds X/Z.
+        xs = []
+        for h in dut.user_project:
+            try:
+                s = str(h.value)
+            except Exception:
+                continue
+            if "x" in s.lower() or "z" in s.lower():
+                xs.append(f"{h._name}={s}")
+        dut._log.info(f"{len(xs)} nets hold X/Z: " + " ".join(sorted(xs)[:400]))
     assert await tb.read(drv.PIN_OUT) == 0xFFFF
     await tb.write(drv.PIN_OE, 0xFF)
     await tb.write(drv.PIN_CLR, 0x00F0)
