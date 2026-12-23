@@ -50,6 +50,10 @@ class Tb:
         await self.write(drv.IMEM_ADDR, 0)
         await self.write(drv.IMEM_DATA, *([0] * 64))
         await self.write(drv.IMEM_ADDR, 0)
+        # Same for the TX FIFO storage: fill it once, then empty the FIFOs.
+        for n in range(4):
+            await self.write(drv.ereg(n, drv.FIFO), 0, 0, 0, 0)
+        await self.write(drv.CTRL, 0x0F00)
 
     # ----- time --------------------------------------------------------
     async def tick(self):
