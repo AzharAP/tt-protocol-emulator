@@ -19,7 +19,10 @@ CS_BIT, SCK_BIT, MOSI_BIT = 0x80, 0x40, 0x20
 
 
 def val(sig):
-    return int(sig.value)
+    v = sig.value
+    if not v.is_resolvable:
+        raise ValueError(f"{sig._name} has X/Z bits: {v}")
+    return int(v)
 
 
 class Tb:
@@ -75,7 +78,7 @@ class Tb:
             bit = (out >> i) & 1
             self.set_ui((self.ui & ~MOSI_BIT) | (MOSI_BIT if bit else 0))
             await self.wait(HALF)
-            got = (got << 1) | ((val(self.dut.uo_out) >> 7) & 1)
+            got = (got << 1) | int(self.dut.uo_out.value[7])   # MISO only
             self.set_ui(self.ui | SCK_BIT)
             self.last_rise = self.cycle
             self.rises += 1

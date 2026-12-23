@@ -42,6 +42,7 @@ async def test_registers(dut):
     assert await tb.read(drv.ereg(2, drv.PINCOUNT)) == 16 | (5 << 5) | (2 << 8) | (1 << 10)
 
     # host pin control
+    dut._log.info(f"after config: uo_out={dut.uo_out.value} uio_out={dut.uio_out.value} uio_oe={dut.uio_oe.value}")
     assert await tb.read(drv.PIN_OUT) == 0xFFFF
     await tb.write(drv.PIN_OE, 0xFF)
     await tb.write(drv.PIN_CLR, 0x00F0)
