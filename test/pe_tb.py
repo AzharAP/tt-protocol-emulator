@@ -50,10 +50,19 @@ class Tb:
         await self.write(drv.IMEM_ADDR, 0)
         await self.write(drv.IMEM_DATA, *([0] * 64))
         await self.write(drv.IMEM_ADDR, 0)
-        # Same for the TX FIFO storage: fill it once, then empty the FIFOs.
+        # Same for the FIFO storage: fill it once, then empty the FIFOs.
+        # TX from the host; RX by letting every engine run `push` (ISR = 0).
         for n in range(4):
             await self.write(drv.ereg(n, drv.FIFO), 0, 0, 0, 0)
-        await self.write(drv.CTRL, 0x0F00)
+        await self.write(drv.IMEM_DATA, 0x8020)          # imem[0] = push block
+        await self.write(drv.CTRL, 0x000F)
+        await self.wait(16)
+        await self.write(drv.CTRL, 0x0FF0)               # stop, restart, clear FIFOs
+        await self.write(drv.IMEM_ADDR, 0)
+        await self.write(drv.IMEM_DATA, 0)
+        await self.write(drv.IMEM_ADDR, 0)
+        for n in range(4):
+            await self.write(drv.ereg(n, drv.PC), 0)
 
     # ----- time --------------------------------------------------------
     async def tick(self):

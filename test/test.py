@@ -53,7 +53,8 @@ async def test_registers(dut):
                 continue
             if "x" in s.lower() or "z" in s.lower():
                 xs.append(f"{h._name}={s}")
-        dut._log.info(f"{len(xs)} nets hold X/Z: " + " ".join(sorted(xs)[:400]))
+        named = [x for x in xs if not x.startswith("_") and not x.startswith("net")]
+        dut._log.info(f"{len(xs)} nets hold X/Z; named ones: " + " ".join(sorted(named)[:400]))
     assert await tb.read(drv.PIN_OUT) == 0xFFFF
     await tb.write(drv.PIN_OE, 0xFF)
     await tb.write(drv.PIN_CLR, 0x00F0)
