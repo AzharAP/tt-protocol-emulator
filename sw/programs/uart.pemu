@@ -1,0 +1,36 @@
+; UART, 8 data bits, no parity, 1 stop bit (8N1).
+; Both programs use 8 engine ticks per bit: CLKDIV = clk / (8 * baud).
+; Example: 30 MHz, 115200 baud -> CLKDIV 33 (1.4% slow); 9600 baud -> CLKDIV 391.
+
+.program uart_tx
+; Config: out_base = set_base = TX pin, out_count = set_count = 1,
+; OUT shifts right (LSB first). Host pushes one byte per FIFO word.
+.wrap_target
+    pull                ; wait for a byte; the line idles high
+    set x, 7
+    set pins, 0  [7]    ; start bit
+bitloop:
+    out pins, 1  [6]    ; data bit, LSB first
+    jmp x-- bitloop
+    set pins, 1  [7]    ; stop bit
+.wrap
+
+.program uart_rx
+; Config: in_base = jmp_pin = RX pin, IN shifts right.
+; Each good byte is pushed as one FIFO word (bits [7:0]).
+; Bytes with a bad stop bit are dropped.
+.wrap_target
+start:
+    wait 0 pin 0        ; falling edge of the start bit
+    set x, 7     [10]   ; go to the middle of bit 0 (12 ticks after the edge)
+bitloop:
+    in pins, 1          ; sample one bit
+    jmp x-- bitloop [6]
+    jmp pin good        ; stop bit must be high
+    mov isr, null       ; framing error: drop the byte
+    wait 1 pin 0        ; and wait for the line to go idle
+    jmp start
+good:
+    in null, 8          ; move the byte down to bits [7:0]
+    push
+.wrap

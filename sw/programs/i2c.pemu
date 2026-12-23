@@ -1,0 +1,61 @@
+; I2C controller (no clock stretching).
+; Pins: SDA = out_base = set_base = in_base (out/set count 1),
+;       SCL = side-set pin (ss_count 1, optional side-set).
+; Both pins open-drain (PIN_OD) with external pull-ups.
+; 4 ticks per SCL period: CLKDIV = clk / (4 * f_scl).
+;   30 MHz: 100 kHz -> CLKDIV 75, 400 kHz -> CLKDIV 19.
+; OSR and ISR shift left, no autopull/autopush.
+;
+; The host sends one command per FIFO word:
+;   0x0000                START (also works as repeated START)
+;   0x4000                STOP
+;   0x8000 | byte << 6    WRITE byte; RX gets 0 for ACK, 1 for NACK
+;   0xC000 | nack << 13   READ a byte into RX, then send ACK (0) or NACK (1)
+;
+; `out pc, 2` jumps straight to entry 0-3, so this must be loaded at address 0.
+
+.program i2c
+.origin 0
+.side_set 1 opt
+    jmp do_start              ; command 0
+    jmp do_stop               ; command 1
+    jmp do_write              ; command 2
+    jmp do_read               ; command 3
+.wrap_target
+dispatch:
+    pull
+    out pc, 2                 ; dispatch on the top 2 bits
+do_start:
+    set pins, 1               ; release SDA
+    nop          side 1 [1]   ; SCL high
+    set pins, 0  [1]          ; SDA falls while SCL is high: START
+    jmp dispatch side 0       ; SCL low
+do_stop:
+    set pins, 0  side 0 [1]   ; SDA low
+    nop          side 1 [1]   ; SCL high
+    set pins, 1  [1]          ; SDA rises while SCL is high: STOP
+    jmp dispatch
+do_write:
+    set x, 7
+wbit:
+    out pins, 1  side 0       ; next bit while SCL is low
+    nop          side 1 [1]   ; SCL high
+    jmp x-- wbit side 0       ; SCL low
+    set pins, 1               ; release SDA for the ACK
+    nop          side 1       ; SCL high
+    in pins, 1                ; sample ACK
+    push         side 0       ; SCL low; ACK bit goes to the host
+    jmp dispatch
+do_read:
+    out y, 1                  ; y = 1 means NACK after this byte
+    set pins, 1               ; release SDA
+    set x, 7
+rbit:
+    nop          side 1       ; SCL high
+    in pins, 1                ; sample while SCL is high
+    jmp x-- rbit side 0 [1]   ; SCL low
+    push                      ; byte goes to the host
+    mov pins, y               ; drive ACK or NACK
+    nop          side 1 [1]   ; SCL high
+    jmp dispatch side 0       ; SCL low
+.wrap
