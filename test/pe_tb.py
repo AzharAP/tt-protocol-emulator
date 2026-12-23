@@ -63,6 +63,9 @@ class Tb:
         await self.write(drv.IMEM_ADDR, 0)
         for n in range(4):
             await self.write(drv.ereg(n, drv.PC), 0)
+        # pin_out feeds back into itself, so an X that leaked in while storage was
+        # still uninitialized would stay trapped there in simulation. Rewrite it.
+        await self.write(drv.PIN_OUT, 0xFFFF)
 
     # ----- time --------------------------------------------------------
     async def tick(self):

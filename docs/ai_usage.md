@@ -43,6 +43,12 @@ kept up to date as the project goes.
    storage with no reset (program memory and FIFO storage) propagating
    pessimistically through the disabled engines' logic in simulation. The
    testbench now initializes that storage at startup, as a real host would.
+4. Tracing it took two more gate-level runs. Logging every X net showed 1,220 X
+   nets, which pointed at the RX FIFO storage. Initializing that left 16 X nets,
+   and the only named one was `pin_out[5]`. Because `pin_out` feeds back into its
+   own next value, an X that leaked in during startup stays trapped there in
+   simulation (in silicon the flop simply holds 0 or 1). The testbench now
+   rewrites `PIN_OUT` after initialization, which a real host does anyway.
 
 ## How the human was involved
 
