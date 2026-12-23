@@ -222,6 +222,8 @@ async def test_random_vs_model(dut):
                   ("sideset", "opt", 1), ("sideset", "opt", 2),
                   ("sideset", "always", 1), ("sideset", "always", 2)):
             need(k)
+    if GL:
+        holes = []   # 3 short programs on gates check equivalence, not coverage
     report = ", ".join(f"{k[0]} {k[1]}={v}" for k, v in sorted(coverage.items(), key=str) if len(k) == 2 and k[1] in ("exec", "stall"))
     dut._log.info(f"coverage: {len(coverage)} bins hit; {report}")
     assert not holes, f"coverage holes: {holes}"

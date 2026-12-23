@@ -42,6 +42,11 @@ class Tb:
         await ClockCycles(d.clk, 5)
         d.rst_n.value = 1
         await self.wait(4)
+        # Program memory has no reset. Clear it so gate-level simulation doesn't
+        # spread X values through the (disabled) engines' logic.
+        await self.write(drv.IMEM_ADDR, 0)
+        await self.write(drv.IMEM_DATA, *([0] * 64))
+        await self.write(drv.IMEM_ADDR, 0)
 
     # ----- time --------------------------------------------------------
     async def tick(self):
